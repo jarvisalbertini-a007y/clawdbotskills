@@ -139,6 +139,9 @@ highlight_event_days = True
 [locale]
 timeformat = %H:%M
 dateformat = %Y-%m-%d
+longdateformat= %Y-%m-%d
+datetimeformat= %Y-%m-%d %H:%M
+longdatetimeformat= %Y-%m-%d %H:%M
 ```
 
 ### 3. Discover and sync
