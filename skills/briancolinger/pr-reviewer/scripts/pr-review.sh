@@ -71,32 +71,34 @@ is_reviewed() {
   local head_sha
   head_sha=$(gh pr view "$pr_num" --repo "$REPO" --json headRefOid --jq '.headRefOid' 2>/dev/null || echo "")
 
-  python3 -c "
-import json
-with open('$STATE_FILE') as f:
+  STATE_FILE="$STATE_FILE" PR_NUM="$pr_num" HEAD_SHA="$head_sha" python3 -c '
+import json, os
+with open(os.environ["STATE_FILE"]) as f:
     state = json.load(f)
-pr = state.get(str($pr_num), {})
-if pr.get('head_sha') == '$head_sha' and pr.get('status') == 'reviewed':
-    print('yes')
+pr = state.get(os.environ["PR_NUM"], {})
+if pr.get("head_sha") == os.environ["HEAD_SHA"] and pr.get("status") == "reviewed":
+    print("yes")
 else:
-    print('no')
-" 2>/dev/null || echo "no"
+    print("no")
+' 2>/dev/null || echo "no"
 }
 
 update_state() {
-  python3 -c "
-import json, time
-with open('$STATE_FILE') as f:
+  STATE_FILE="$STATE_FILE" PR_NUM="$1" HEAD_SHA="$2" STATUS="$3" \
+    REPORT_PATH="$REVIEWS_DIR/${1}.md" python3 -c '
+import json, time, os
+state_file = os.environ["STATE_FILE"]
+with open(state_file) as f:
     state = json.load(f)
-state[str($1)] = {
-    'head_sha': '$2',
-    'status': '$3',
-    'reviewed_at': int(time.time()),
-    'report': '$REVIEWS_DIR/${1}.md'
+state[os.environ["PR_NUM"]] = {
+    "head_sha": os.environ["HEAD_SHA"],
+    "status": os.environ["STATUS"],
+    "reviewed_at": int(time.time()),
+    "report": os.environ["REPORT_PATH"]
 }
-with open('$STATE_FILE', 'w') as f:
+with open(state_file, "w") as f:
     json.dump(state, f, indent=2)
-"
+'
 }
 
 # ── Analysis ─────────────────────────────────────────────────────────────────
@@ -261,10 +263,10 @@ run_local_lint() {
 }
 
 check_test_coverage() {
-  python3 -c "
+  echo "$1" | python3 -c '
 import sys
 
-files = '''$1'''.strip().split('\n')
+files = sys.stdin.read().strip().split("\n")
 src, tests = [], []
 
 for f in files:
@@ -290,12 +292,12 @@ for s in src:
         missing.append(s)
 
 if missing:
-    print('Files without corresponding test changes:')
+    print("Files without corresponding test changes:")
     for f in missing:
-        print(f'  - {f}')
+        print(f"  - {f}")
 else:
-    print('Test coverage looks adequate for changed files.')
-"
+    print("Test coverage looks adequate for changed files.")
+'
 }
 
 # ── Report Generation ────────────────────────────────────────────────────────
@@ -349,19 +351,19 @@ generate_report() {
   lint_results=$(run_local_lint "$files" 2>/dev/null || echo "")
 
   local findings_summary
-  findings_summary=$(python3 -c "
-import json
+  findings_summary=$(FINDINGS_FILE="$findings_file" python3 -c '
+import json, os
 from collections import Counter
-with open('$findings_file') as f:
+with open(os.environ["FINDINGS_FILE"]) as f:
     findings = json.load(f)
-counts = Counter(f['category'] for f in findings)
+counts = Counter(f["category"] for f in findings)
 if counts:
     for cat, count in sorted(counts.items()):
-        icon = {'SECURITY':'🔴','ERROR_HANDLING':'🟡','RISK':'🟠','STYLE':'🔵','TODO':'📝','TYPING':'🟣'}.get(cat,'⚪')
-        print(f'{icon} {cat}: {count}')
+        icon = {"SECURITY":"🔴","ERROR_HANDLING":"🟡","RISK":"🟠","STYLE":"🔵","TODO":"📝","TYPING":"🟣"}.get(cat,"⚪")
+        print(f"{icon} {cat}: {count}")
 else:
-    print('✅ No issues found in diff analysis')
-")
+    print("✅ No issues found in diff analysis")
+')
 
   local report_file="$REVIEWS_DIR/${pr_num}.md"
   cat > "$report_file" << REPORT
@@ -403,17 +405,18 @@ for cat, files in sorted(cats.items()):
 
 ${findings_summary}
 
-$(python3 -c "
-import json
-with open('$findings_file') as f:
+$(FINDINGS_FILE="$findings_file" python3 -c '
+import json, os
+with open(os.environ["FINDINGS_FILE"]) as f:
     findings = json.load(f)
 if findings:
-    print('| File | Line | Category | Finding | Context |')
-    print('|------|------|----------|---------|---------|')
+    print("| File | Line | Category | Finding | Context |")
+    print("|------|------|----------|---------|---------|")
     for f in findings[:50]:
-        ctx = f['context'].replace('|', '\\\\|')
-        print(f'| \`{f[\"file\"].split(\"/\")[-1]}\` | {f[\"line\"]} | {f[\"category\"]} | {f[\"message\"]} | \`{ctx[:60]}\` |')
-")
+        ctx = f["context"].replace("|", "\\|")
+        fname = f["file"].split("/")[-1]
+        print(f"| `{fname}` | {f[\"line\"]} | {f[\"category\"]} | {f[\"message\"]} | `{ctx[:60]}` |")
+')
 
 ### Test Coverage
 
@@ -423,22 +426,22 @@ $(if [ -n "$lint_results" ]; then echo "### Local Lint Results"; echo ""; echo "
 
 ## Summary
 
-$(python3 -c "
-import json
-with open('$findings_file') as f:
+$(FINDINGS_FILE="$findings_file" python3 -c '
+import json, os
+with open(os.environ["FINDINGS_FILE"]) as f:
     findings = json.load(f)
-sec = [f for f in findings if f['category'] == 'SECURITY']
-err = [f for f in findings if f['category'] in ('ERROR_HANDLING', 'RISK')]
-sty = [f for f in findings if f['category'] in ('STYLE', 'TODO', 'TYPING')]
+sec = [f for f in findings if f["category"] == "SECURITY"]
+err = [f for f in findings if f["category"] in ("ERROR_HANDLING", "RISK")]
+sty = [f for f in findings if f["category"] in ("STYLE", "TODO", "TYPING")]
 if sec:
-    print('🔴 **SECURITY CONCERNS** — Review security findings before merging.')
+    print("🔴 **SECURITY CONCERNS** — Review security findings before merging.")
 elif err:
-    print('🟡 **NEEDS ATTENTION** — Error handling / risk items to review.')
+    print("🟡 **NEEDS ATTENTION** — Error handling / risk items to review.")
 elif sty:
-    print('🔵 **MINOR STYLE NOTES** — Looks good overall, minor suggestions above.')
+    print("🔵 **MINOR STYLE NOTES** — Looks good overall, minor suggestions above.")
 else:
-    print('✅ **LOOKS GOOD** — No automated issues found. Ready for human review.')
-")
+    print("✅ **LOOKS GOOD** — No automated issues found. Ready for human review.")
+')
 
 ---
 _Automated PR review • $(date '+%Y-%m-%d %H:%M')_
@@ -502,31 +505,31 @@ cmd_post() {
 cmd_status() {
   local prs
   prs=$(get_open_prs)
-  python3 -c "
-import json, sys, time
+  STATE_FILE="$STATE_FILE" python3 -c '
+import json, sys, time, os
 prs = json.loads(sys.stdin.read())
 try:
-    with open('$STATE_FILE') as f:
+    with open(os.environ["STATE_FILE"]) as f:
         state = json.load(f)
 except:
     state = {}
 if not prs:
-    print('No open PRs.')
+    print("No open PRs.")
     sys.exit(0)
-print(f'Open PRs: {len(prs)}')
+print(f"Open PRs: {len(prs)}")
 print()
 for pr in prs:
-    num = str(pr['number'])
+    num = str(pr["number"])
     s = state.get(num, {})
-    status = s.get('status', 'unreviewed')
-    icon = '✅' if status == 'reviewed' else '⏳'
-    print(f'{icon} PR #{num}: {pr[\"title\"]} ({pr[\"author\"][\"login\"]})')
-    print(f'   +{pr[\"additions\"]}/-{pr[\"deletions\"]} | {pr[\"headRefName\"]}')
+    status = s.get("status", "unreviewed")
+    icon = "✅" if status == "reviewed" else "⏳"
+    print(f"{icon} PR #{num}: {pr[\"title\"]} ({pr[\"author\"][\"login\"]})")
+    print(f"   +{pr[\"additions\"]}/-{pr[\"deletions\"]} | {pr[\"headRefName\"]}")
     if s:
-        age = int(time.time()) - s.get('reviewed_at', 0)
-        print(f'   Reviewed {age // 3600}h ago | SHA: {s.get(\"head_sha\", \"?\")[:8]}')
+        age = int(time.time()) - s.get("reviewed_at", 0)
+        print(f"   Reviewed {age // 3600}h ago | SHA: {s.get(\"head_sha\", \"?\")[:8]}")
     print()
-" <<< "$prs"
+' <<< "$prs"
 }
 
 cmd_list_unreviewed() {
