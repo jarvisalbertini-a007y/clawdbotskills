@@ -1,5 +1,5 @@
 ---
-name: 8004
+name: "8004"
 description: ERC-8004 Agent Trust Protocol for AI agent identity, reputation, and validation on Celo. Use when building AI agents that need identity registration, reputation tracking, or trust verification across organizational boundaries.
 license: Apache-2.0
 metadata:
