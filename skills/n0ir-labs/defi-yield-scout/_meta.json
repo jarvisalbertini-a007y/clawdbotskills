@@ -1,0 +1,11 @@
+{
+  "owner": "n0ir-labs",
+  "slug": "defi-yield-scout",
+  "displayName": "DeFi Yield Scout",
+  "latest": {
+    "version": "1.0.0",
+    "publishedAt": 1739875200000
+  },
+  "history": [],
+  "source": "https://github.com/n0ir-labs/n0ir-skill"
+}
