@@ -1,0 +1,8 @@
+{
+  "name": "vrtx-utils",
+  "version": "1.0.0",
+  "description": "Collection of practical CLI utilities for everyday developer tasks",
+  "repository": "https://github.com/vrtxbos/vrtx-utils",
+  "tags": ["utilities", "cli", "tools", "scripts"],
+  "author": "VrtxBos"
+}
