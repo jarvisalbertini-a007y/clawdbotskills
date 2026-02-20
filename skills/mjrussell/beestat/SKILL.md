@@ -22,8 +22,8 @@ npm install -g beestat-cli
 
 ## Setup
 
-1. Create account at [beestat.io](https://beestat.io) and link your ecobee
-2. Email contact@beestat.io with your thermostat serial number to get an API key
+1. Create account at ecobee.com, then log in to [beestat.io](https://beestat.io) to link your ecobee
+2. Navigate to the main settings page in beestat and generate an API key
 3. Set environment variable: `export BEESTAT_API_KEY="your-key"`
 
 ## Commands
