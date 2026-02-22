@@ -13,4 +13,4 @@ To use this skill, provide a search query. The skill will return relevant result
 
 ## Scripts
 
-- `search.py`: Executes the DuckDuckGo search and returns the results.
+- `search.sh`: Executes the DuckDuckGo search and returns the results.
