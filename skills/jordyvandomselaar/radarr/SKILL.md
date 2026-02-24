@@ -1,17 +1,39 @@
 ---
-name: radarr
-version: 1.0.1
-description: Search and add movies to Radarr. Supports collections, search-on-add option.
-metadata: {"clawdbot":{"emoji":"🎬","requires":{"bins":["curl","jq"]}}}
+name: radarr-fixed
+version: 1.0.2
+description: Search and add movies to Radarr. Supports collections, search-on-add option. FORK of jordyvandomselaar/radarr with fixed metadata.
+metadata:
+  openclaw:
+    emoji: "🎬"
+    requires:
+      bins:
+        - curl
+        - jq
+      config:
+        - path: ~/.openclagent/credentials/radarr/config.json
+          description: "Radarr API configuration with url, apiKey, and defaultQualityProfile"
+      env:
+        - name: RADARR_URL
+          optional: true
+          description: "Radarr instance URL (overrides config file)"
+        - name: RADARR_API_KEY
+          optional: true
+          description: "Radarr API key (overrides config file)"
+    fork:
+      original: jordyvandomselaar/radarr
+      original_url: https://clawhub.com/jordyvandomselaar/radarr
+      reason: "Fixed metadata to properly declare required credentials and config paths"
 ---
 
-# Radarr
+# Radarr (Fixed)
+
+**⚠️ FORK NOTICE:** This is a fork of [jordyvandomselaar/radarr](https://clawhub.com/jordyvandomselaar/radarr) with corrected metadata declarations.
 
 Add movies to your Radarr library with collection support.
 
 ## Setup
 
-Create `~/.clawdbot/credentials/radarr/config.json`:
+Create `~/.openclagent/credentials/radarr/config.json`:
 ```json
 {
   "url": "http://localhost:7878",
@@ -20,6 +42,11 @@ Create `~/.clawdbot/credentials/radarr/config.json`:
 }
 ```
 - `defaultQualityProfile`: Quality profile ID (run `config` to see options)
+
+### Alternative: Environment Variables
+Instead of config file, you can use:
+- `RADARR_URL` - Radarr instance URL
+- `RADARR_API_KEY` - Radarr API key
 
 ## Workflow
 
@@ -69,3 +96,6 @@ bash scripts/radarr.sh remove <tmdbId> --delete-files  # delete files too
 ```bash
 bash scripts/radarr.sh config
 ```
+
+---
+*Original skill by [jordyvandomselaar](https://clawhub.com/jordyvandomselaar). Fork maintained with permission under open source principles.*
