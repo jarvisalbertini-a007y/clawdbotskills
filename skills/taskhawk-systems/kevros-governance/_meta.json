@@ -1,0 +1,11 @@
+{
+  "owner": "taskhawk-systems",
+  "slug": "kevros-governance",
+  "displayName": "Kevros Governance",
+  "latest": {
+    "version": "0.3.1",
+    "publishedAt": 1740326400000,
+    "commit": ""
+  },
+  "history": []
+}
