@@ -1,0 +1,79 @@
+# Stress Test Example: 40 tasks with dynamic additions/cancellations
+# Based on loop-stress-001 successful test
+
+mission: |
+  Stress test the orchestrator with:
+  - 40 parallel tasks (10s-180s delays)
+  - Dynamic task additions during execution
+  - Task cancellations
+  - Agent remains responsive throughout
+
+context_layers:
+  L0_PROJECT: "Orchestrator Stress Test"
+  L1_MISSION: "Validate parallel execution + dynamic management"
+
+tasks:
+  # Initial 10 tasks
+  - id: t1
+    name: "Task 1"
+    worker: shell
+    command: "sleep 10 && echo 'Task 1 done'"
+    timeout: 20
+
+  - id: t2
+    name: "Task 2"
+    worker: shell
+    command: "sleep 15 && echo 'Task 2 done'"
+    timeout: 30
+
+  - id: t3
+    name: "Task 3"
+    worker: shell
+    command: "sleep 20 && echo 'Task 3 done'"
+    timeout: 40
+
+  - id: t4
+    name: "Task 4"
+    worker: shell
+    command: "sleep 25 && echo 'Task 4 done'"
+    timeout: 50
+
+  - id: t5
+    name: "Task 5"
+    worker: shell
+    command: "sleep 30 && echo 'Task 5 done'"
+    timeout: 60
+
+  - id: t6
+    name: "Task 6"
+    worker: claude
+    command: "What's 2+2?"
+    timeout: 60
+
+  - id: t7
+    name: "Task 7"
+    worker: shell
+    command: "docker system df"
+    timeout: 30
+
+  - id: t8
+    name: "Task 8"
+    worker: shell
+    command: "date && uptime"
+    timeout: 10
+
+  - id: t9
+    name: "Task 9"
+    worker: shell
+    command: "sleep 45 && echo 'Task 9 done'"
+    timeout: 90
+
+  - id: t10
+    name: "Task 10"
+    worker: shell
+    command: "sleep 60 && echo 'Task 10 done'"
+    timeout: 120
+
+max_concurrent_workers: 5
+auto_judge: false  # Manual decision for stress test observation
+notify_on_complete: true

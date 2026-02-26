@@ -1,0 +1,25 @@
+# Simple Example: Check holidays + disk space in parallel
+
+mission: |
+  Check US holidays in 2026 and monitor Docker disk usage.
+  Two independent tasks that can run in parallel.
+
+context_layers:
+  L0_PROJECT: "Orchestrator simple example"
+  L1_MISSION: "Parallel checks for holidays and disk"
+
+tasks:
+  - id: t1
+    name: "Check US holidays 2026"
+    worker: claude
+    command: "List all US federal holidays in 2026 with dates"
+    timeout: 60
+
+  - id: t2
+    name: "Check Docker disk usage"
+    worker: shell
+    command: "docker system df -v"
+    timeout: 30
+
+max_concurrent_workers: 2
+auto_judge: true
