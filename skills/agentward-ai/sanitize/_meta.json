@@ -1,0 +1,10 @@
+{
+  "owner": "agentward-ai",
+  "slug": "sanitize",
+  "displayName": "AgentWard Sanitize - PII Detection & Redaction",
+  "latest": {
+    "version": "1.0.0",
+    "publishedAt": 1740614400000
+  },
+  "history": []
+}
