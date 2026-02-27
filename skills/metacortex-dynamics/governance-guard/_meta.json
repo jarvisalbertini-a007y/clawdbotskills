@@ -1,0 +1,11 @@
+{
+  "owner": "metacortex-dynamics",
+  "slug": "governance-guard",
+  "displayName": "governance-guard",
+  "latest": {
+    "version": "0.1.0",
+    "publishedAt": 1740614400000,
+    "commit": "https://github.com/MetaCortex-Dynamics/governance-guard/commit/823bacb"
+  },
+  "history": []
+}
