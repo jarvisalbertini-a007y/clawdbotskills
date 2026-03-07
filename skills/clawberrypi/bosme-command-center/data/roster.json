@@ -1,0 +1,57 @@
+{
+  "organization": "BOSMe Ltd",
+  "commandCenter": "hq-01",
+  "emailDomain": "bosme.co.uk",
+  "forwardingTarget": "george.williams@bosme.co.uk",
+  "employees": [
+    {
+      "id": "hq-01",
+      "name": "HQ Primary",
+      "machine": "keith-desktop",
+      "role": "command-center",
+      "email": "george.williams@bosme.co.uk",
+      "status": "active",
+      "channel": "local",
+      "capabilities": ["research", "communication", "development", "operations"],
+      "currentTask": null,
+      "lastSeen": null
+    }
+  ],
+  "emailForwards": [
+    {
+      "address": "research@bosme.co.uk",
+      "role": "researcher",
+      "forwardsTo": "george.williams@bosme.co.uk",
+      "type": "forward-only",
+      "note": "Incoming only, not stored"
+    },
+    {
+      "address": "comms@bosme.co.uk",
+      "role": "communicator",
+      "forwardsTo": "george.williams@bosme.co.uk",
+      "type": "forward-only",
+      "note": "Incoming only, not stored"
+    },
+    {
+      "address": "dev@bosme.co.uk",
+      "role": "developer",
+      "forwardsTo": "george.williams@bosme.co.uk",
+      "type": "forward-only",
+      "note": "Incoming only, not stored"
+    },
+    {
+      "address": "ops@bosme.co.uk",
+      "role": "operator",
+      "forwardsTo": "george.williams@bosme.co.uk",
+      "type": "forward-only",
+      "note": "Incoming only, not stored"
+    },
+    {
+      "address": "hq@bosme.co.uk",
+      "role": "command-center",
+      "forwardsTo": "george.williams@bosme.co.uk",
+      "type": "forward-only",
+      "note": "Incoming only, not stored"
+    }
+  ]
+}
