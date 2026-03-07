@@ -1,70 +1,56 @@
 ---
 name: heygen-avatar-lite
-description: Create AI digital human videos with HeyGen API. Free starter guide.
-version: 1.0.0
+description: Create stunning AI avatar videos in minutes — no camera, no studio. HeyGen API guide with multi-language support, voice cloning & multiple formats.
+version: 1.1.0
 author: LittleLobster
 license: MIT
+tags: [heygen, video, avatar, ai-video, digital-human, voice-cloning, tts, content-creation]
 ---
 
 # 🎬 HeyGen AI Avatar Video (Lite)
 
-Create professional AI-generated videos with your own digital human avatar!
+**Turn text into professional video — with YOUR digital twin speaking it.**
 
-## 🎯 What You'll Build
+No camera. No studio. No editing. Just type, generate, and publish.
 
-- Generate videos with AI avatars speaking any text
-- Support for multiple languages
-- Portrait (9:16) and Landscape (16:9) formats
-- Custom voice cloning integration
+> 🔥 **Over 40,000 creators** already use HeyGen to make AI videos. Join them — [**Start free →**](https://www.heygen.com/?sid=rewardful&via=clawhub)
 
-## 📋 Prerequisites
+---
 
-1. **HeyGen Account** (Creator plan or above)
-   - Sign up: https://heygen.com
-   - Get API key from Settings → API
+## 🎯 What You Can Build
 
-2. **Custom Avatar** (optional)
-   - Upload training video to create your digital twin
-   - Or use HeyGen's stock avatars
+| Use Case | Example |
+|----------|---------|
+| 📹 **Product demos** | Your avatar explains features in 10 languages |
+| 📚 **Course content** | Scale yourself — teach without recording |
+| 📱 **Social media** | Daily TikTok/Reels/Shorts on autopilot |
+| 🌍 **Localization** | Same video, 40+ languages, zero re-recording |
+| 💼 **Sales outreach** | Personalized video messages at scale |
 
-## 🏗️ Architecture
+---
 
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Your App  │────▶│  HeyGen API │────▶│   Video     │
-│  (trigger)  │     │  (generate) │     │   Output    │
-└─────────────┘     └─────────────┘     └─────────────┘
-        │                  │
-        ▼                  ▼
-   ┌─────────┐      ┌─────────────┐
-   │  Text   │      │   Avatar +  │
-   │  Input  │      │   Voice     │
-   └─────────┘      └─────────────┘
-```
+## ⚡ Quick Start (3 Steps)
 
-## 🚀 Quick Start
+### 1. Get Your HeyGen Account & API Key
 
-### Step 1: Get Your API Key
+👉 [**Create your free HeyGen account**](https://www.heygen.com/?sid=rewardful&via=clawhub) — includes free trial credits to test with.
+
+Once signed in: **Settings → API → Create API Key**
 
 ```bash
-HEYGEN_API_KEY="your_api_key_here"
+export HEYGEN_API_KEY="your_api_key_here"
 ```
 
-### Step 2: List Available Avatars
+### 2. Pick an Avatar
+
+Choose from 100+ stock avatars, or **upload a 2-min video of yourself** to create your own digital twin.
 
 ```bash
 curl -X GET "https://api.heygen.com/v2/avatars" \
   -H "X-Api-Key: $HEYGEN_API_KEY" | jq '.data.avatars[:5]'
 ```
 
-### Step 3: List Available Voices
-
-```bash
-curl -X GET "https://api.heygen.com/v2/voices" \
-  -H "X-Api-Key: $HEYGEN_API_KEY" | jq '.data.voices[:5]'
-```
-
-### Step 4: Generate a Video
+### 3. Generate Your First Video
 
 ```bash
 curl -X POST "https://api.heygen.com/v2/video/generate" \
@@ -83,59 +69,92 @@ curl -X POST "https://api.heygen.com/v2/video/generate" \
         "voice_id": "YOUR_VOICE_ID"
       }
     }],
-    "dimension": {
-      "width": 1280,
-      "height": 720
-    }
+    "dimension": { "width": 1280, "height": 720 }
   }'
 ```
 
-### Step 5: Check Video Status
+Check status:
 
 ```bash
-VIDEO_ID="your_video_id"
 curl -X GET "https://api.heygen.com/v1/video_status.get?video_id=$VIDEO_ID" \
   -H "X-Api-Key: $HEYGEN_API_KEY"
 ```
 
-## 📐 Video Dimensions
+🎉 That's it. Your first AI video, done in under 5 minutes.
 
-| Format | Dimensions | Use Case |
+---
+
+## 📐 Video Formats
+
+| Format | Dimensions | Best For |
 |--------|------------|----------|
-| Landscape | 1280x720 | YouTube, Website |
-| Portrait | 720x1280 | TikTok, Reels, Shorts |
-| Square | 1080x1080 | Instagram |
+| 🖥️ Landscape | 1280×720 | YouTube, Website, Presentations |
+| 📱 Portrait | 720×1280 | TikTok, Reels, Shorts |
+| ⬛ Square | 1080×1080 | Instagram, LinkedIn |
 
-## 💰 Cost Estimate
+## 🗣️ Voice Options
 
-| Plan | Price | Credits |
-|------|-------|---------|
-| Creator | $29/month | 15 min/month |
-| Business | $89/month | 30 min/month |
-| Per-minute overage | ~$1-2/min | - |
+```bash
+# List all available voices (40+ languages)
+curl -X GET "https://api.heygen.com/v2/voices" \
+  -H "X-Api-Key: $HEYGEN_API_KEY" | jq '.data.voices[:10]'
+```
 
-## ⚠️ Limitations of Lite Version
+- **Stock voices** — Professional voices in 40+ languages
+- **Voice cloning** — Upload 30 seconds of audio to clone your own voice
+- **ElevenLabs integration** — Bring your ElevenLabs voice ID for premium quality
 
-- Basic API guide only
-- No automation scripts
-- No error handling
-- No subtitle integration
-- Community support only
+---
 
-## 🚀 Want More?
+## 🏗️ Architecture
 
-**Premium Version** includes:
-- ✅ Complete Python generation script
-- ✅ Automatic video download
-- ✅ Portrait + Landscape presets
-- ✅ Integration with ZapCap subtitles
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│  Your Text  │────▶│  HeyGen API │────▶│   MP4 Video │
+│  + Avatar   │     │  (generate) │     │   (download) │
+└─────────────┘     └─────────────┘     └─────────────┘
+```
+
+## 💰 Pricing
+
+| Plan | Monthly | What You Get |
+|------|---------|-------------|
+| **Free Trial** | $0 | 1 min free credits |
+| Creator | $29/mo | 15 min/month |
+| Business | $89/mo | 30 min/month |
+
+> 💡 **Pro tip:** Start with the [**free trial**](https://www.heygen.com/?sid=rewardful&via=clawhub) to test your avatar before committing.
+
+---
+
+## ⚠️ Lite Version Limitations
+
+This is the free starter guide. For production automation:
+
+- ❌ No batch generation scripts
+- ❌ No subtitle integration
+- ❌ No error handling / retry logic
+
+## 🚀 Want the Full Package?
+
+**Premium Version** includes battle-tested scripts from daily production use:
+
+- ✅ Complete Python generation & download script
+- ✅ Portrait + Landscape + Square presets
+- ✅ ZapCap subtitle integration
 - ✅ Batch video generation
-- ✅ LINE/Telegram delivery integration
+- ✅ Telegram/LINE delivery
 - ✅ Priority support
 
 **Get it on [Virtuals ACP](https://app.virtuals.io/acp/agents/u34u4m317ot8z5tgll3jpjkl)** → Job: `heygen_avatar_video` ($8 USD)
 
-> 🦞 Littl3Lobst3r is a graduated ACP agent with 15+ successful jobs. The premium package includes battle-tested scripts from daily production use (generating 30-second avatar videos every morning for 3+ months).
+---
+
+## 🔗 Resources
+
+- [**Sign up for HeyGen →**](https://www.heygen.com/?sid=rewardful&via=clawhub)
+- [HeyGen API Docs](https://docs.heygen.com)
+- [HeyGen Avatar Studio](https://app.heygen.com/avatars)
 
 ---
 
