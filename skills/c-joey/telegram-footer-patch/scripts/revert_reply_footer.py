@@ -3,9 +3,22 @@ import argparse
 import glob
 import pathlib
 import shutil
+import subprocess
 import sys
 
 MARKER_START = "/* OPENCLAW_TELEGRAM_STATUS_FOOTER_START */"
+
+
+def verify_node_syntax(path: pathlib.Path):
+    result = subprocess.run(
+        ["node", "--check", str(path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        details = (result.stderr or result.stdout or "node --check failed").strip()
+        raise RuntimeError(details)
 
 
 def revert_file(path: pathlib.Path, dry_run: bool) -> bool:
@@ -16,7 +29,7 @@ def revert_file(path: pathlib.Path, dry_run: bool) -> bool:
 
     backups = sorted(glob.glob(str(path) + ".bak.telegram-footer.*"))
     if not backups:
-        print(f"[err] backup not found: {path}")
+        print(f"[err] backup not found: {path}", file=sys.stderr)
         return False
 
     latest = pathlib.Path(backups[-1])
@@ -24,8 +37,20 @@ def revert_file(path: pathlib.Path, dry_run: bool) -> bool:
         print(f"[dry-run] would restore {path} <- {latest}")
         return True
 
-    shutil.copy2(latest, path)
-    print(f"[ok] restored: {path} <- {latest}")
+    current_backup = path.with_suffix(path.suffix + ".bak.pre-revert")
+    shutil.copy2(path, current_backup)
+    try:
+        shutil.copy2(latest, path)
+        verify_node_syntax(path)
+    except Exception as exc:
+        shutil.copy2(current_backup, path)
+        print(f"[err] restore failed, put current file back: {path}", file=sys.stderr)
+        print(f"[err] reason: {exc}", file=sys.stderr)
+        return False
+
+    print(f"[ok] restored    : {path} <- {latest}")
+    print(f"[ok] safety copy : {current_backup}")
+    print(f"[ok] syntax check: node --check passed")
     return True
 
 
