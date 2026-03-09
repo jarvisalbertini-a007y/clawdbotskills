@@ -128,6 +128,7 @@ Connect your ad accounts at https://adspirer.ai/connections
 - Write operations always require user confirmation
 - Read operations (performance, research, analytics) are safe to run freely
 - No local credential storage — OAuth 2.1 with PKCE
+- **SSRF protection on asset uploads:** All creative URL downloads processed server-side with HTTPS-only enforcement, private IP blocking (127.0.0.1, 10.x, 172.16-31.x, 192.168.x, 169.254.x, ::1), content-type validation, file size limits, and redirect caps
 
 ## Pricing
 
